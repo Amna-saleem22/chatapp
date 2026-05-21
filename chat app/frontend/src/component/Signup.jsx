@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Spinner from './Spinner';
 import toast from 'react-hot-toast';
 
-const Login = () => {
+const Signup = () => {
   const [formData, setFormData] = useState({
+    username: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { signup } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -21,12 +23,33 @@ const Login = () => {
   };
 
   const validateForm = () => {
+    if (!formData.username.trim()) {
+      toast.error('Username is required');
+      return false;
+    }
+    if (formData.username.length < 3) {
+      toast.error('Username must be at least 3 characters');
+      return false;
+    }
     if (!formData.email.trim()) {
       toast.error('Email is required');
       return false;
     }
+    const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
+    if (!emailRegex.test(formData.email)) {
+      toast.error('Please enter a valid email');
+      return false;
+    }
     if (!formData.password) {
       toast.error('Password is required');
+      return false;
+    }
+    if (formData.password.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return false;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      toast.error('Passwords do not match');
       return false;
     }
     return true;
@@ -37,7 +60,11 @@ const Login = () => {
     if (!validateForm()) return;
 
     setLoading(true);
-    const result = await login(formData.email, formData.password);
+    const result = await signup({
+      username: formData.username,
+      email: formData.email,
+      password: formData.password,
+    });
     setLoading(false);
 
     if (result.success) {
@@ -49,11 +76,22 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center px-4 py-12 animate-fade-in">
       <div className="glass-card max-w-md w-full p-8 space-y-6 animate-slide-up">
         <div className="text-center">
-          <h2 className="text-4xl font-bold text-white mb-2">Welcome Back</h2>
-          <p className="text-white/60">Sign in to your account</p>
+          <h2 className="text-4xl font-bold text-white mb-2">Create Account</h2>
+          <p className="text-white/60">Join us and get started</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <input
+              type="text"
+              name="username"
+              placeholder="Username"
+              value={formData.username}
+              onChange={handleChange}
+              className="input-modern"
+            />
+          </div>
+
           <div>
             <input
               type="email"
@@ -76,16 +114,27 @@ const Login = () => {
             />
           </div>
 
+          <div>
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm Password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="input-modern"
+            />
+          </div>
+
           <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? <Spinner /> : 'Sign In'}
+            {loading ? <Spinner /> : 'Sign Up'}
           </button>
         </form>
 
         <div className="text-center">
           <p className="text-white/60">
-            Don't have an account?{' '}
-            <Link to="/signup" className="text-purple-400 hover:text-purple-300 font-semibold transition">
-              Create Account
+            Already have an account?{' '}
+            <Link to="/login" className="text-purple-400 hover:text-purple-300 font-semibold transition">
+              Sign In
             </Link>
           </p>
         </div>
@@ -94,4 +143,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default Signup;

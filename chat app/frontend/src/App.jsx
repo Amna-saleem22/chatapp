@@ -10,16 +10,14 @@
 
 
 
-
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import Login from './components/Login';
-import Signup from './components/Signup';
-import Dashboard from './components/Dashboard';
-import ProtectedRoute from './ProtectedRoute';
+import Login from './component/Login';
+import Signup from './component/Signup';
+import Dashboard from './component/Dashboard';
+import ProtectedRoute from './ProtectedRoutes';
 import { useAuth } from './context/AuthContext';
-import Spinner from './components/Spinner';
+import Spinner from './component/Spinner';
 
 function App() {
   const { loading } = useAuth();
